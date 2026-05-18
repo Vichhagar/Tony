@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kindergarten Science Adventure</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for a playful feel -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Quicksand", sans-serif;
+        background: radial-gradient(circle, #fef3c7 0%, #fde68a 100%);
+      }
+      .title-font {
+        font-family: "Fredoka One", cursive;
+      }
+      .bubble-btn {
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .bubble-btn:active {
+        transform: scale(0.92);
+      }
+      /* Simple CSS Confetti */
+      .confetti {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        animation: fall 3s linear infinite;
+      }
+      @keyframes fall {
+        0% {
+          transform: translateY(-10px) rotate(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(100vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+      /* Drawing Canvas Style */
+      #drawing-canvas {
+        cursor: crosshair;
+        touch-action: none;
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen flex flex-col justify-between overflow-x-hidden p-4"
+  >
+    <!-- Header Section -->
+    <header
+      class="max-w-4xl mx-auto w-full flex justify-between items-center bg-white/80 backdrop-blur rounded-3xl p-4 shadow-md border-4 border-amber-400"
+    >
+      <div class="flex items-center gap-3">
+        <span class="text-4xl animate-bounce">🌟</span>
+        <div>
+          <h1
+            class="text-xl md:text-2xl text-amber-600 title-font tracking-wide"
+          >
+            Science Adventure!
+          </h1>
+          <p class="text-xs md:text-sm text-gray-500 font-bold">
+            Review & Interactive Quiz
+          </p>
+        </div>
+      </div>
+      <!-- Read Aloud Toggle -->
+      <button
+        onclick="toggleAudio()"
+        id="audio-btn"
+        class="bg-emerald-400 hover:bg-emerald-500 text-white rounded-full p-3 font-bold flex items-center gap-2 border-b-4 border-emerald-600 active:border-b-0 transition-all text-xs md:text-sm bubble-btn"
+      >
+        <span id="speaker-emoji">🔊</span>
+        <span id="audio-text">Read to Me</span>
+      </button>
+    </header>
+
+    <!-- Main Container -->
+    <main
+      class="max-w-4xl mx-auto w-full my-6 bg-white rounded-3xl p-6 shadow-xl border-8 border-amber-300 relative flex-grow flex flex-col justify-center min-h-[500px]"
+    >
+      <!-- WELCOME SCREEN -->
+      <div id="welcome-screen" class="space-y-8 text-center py-6">
+        <div class="space-y-3">
+          <h2 class="text-3xl md:text-5xl text-rose-500 title-font">
+            Are you ready, Junior Scientist?
+          </h2>
+          <p class="text-lg md:text-xl text-gray-600 font-bold">
+            Let's learn about recycling, weather, living things, and nature!
+          </p>
+        </div>
+
+        <div class="flex justify-center">
+          <div
+            class="relative bg-amber-100 p-6 rounded-2xl border-4 border-dashed border-amber-400 max-w-sm"
+          >
+            <span class="absolute -top-6 -left-6 text-4xl">🦖</span>
+            <span class="absolute -bottom-6 -right-6 text-4xl">🚀</span>
+            <p class="text-sm text-amber-800 font-bold italic">
+              "Hi! I'm Sparky! Click the buttons below to start learning or jump
+              straight to the games!"
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="flex flex-col sm:flex-row gap-4 justify-center items-center"
+        >
+          <button
+            onclick="startReview()"
+            class="w-full sm:w-auto px-8 py-5 bg-sky-400 hover:bg-sky-500 text-white text-2xl title-font rounded-2xl border-b-8 border-sky-600 active:border-b-0 bubble-btn shadow-lg"
+          >
+            📖 Start Review
+          </button>
+          <button
+            onclick="startQuiz()"
+            class="w-full sm:w-auto px-8 py-5 bg-emerald-400 hover:bg-emerald-500 text-white text-2xl title-font rounded-2xl border-b-8 border-emerald-600 active:border-b-0 bubble-btn shadow-lg"
+          >
+            🎮 Play Quiz!
+          </button>
+        </div>
+      </div>
+
+      <!-- LESSON REVIEW SECTION -->
+      <div id="review-screen" class="hidden space-y-6">
+        <!-- Progress Indicator -->
+        <div
+          class="flex justify-between items-center bg-sky-50 p-3 rounded-xl border border-sky-200"
+        >
+          <span class="text-sky-700 font-bold" id="review-topic-title"
+            >Review Topic</span
+          >
+          <span class="text-sky-600 font-bold" id="review-progress"
+            >Slide 1 of 4</span
+          >
+        </div>
+
+        <!-- Slide Contents -->
+        <div
+          id="slide-content"
+          class="min-h-[300px] flex flex-col justify-center items-center text-center p-4"
+        >
+          <!-- Content gets injected dynamically -->
+        </div>
+
+        <!-- Navigation -->
+        <div
+          class="flex justify-between items-center pt-4 border-t-2 border-gray-100"
+        >
+          <button
+            onclick="prevSlide()"
+            id="prev-slide-btn"
+            class="px-6 py-3 bg-gray-300 text-gray-700 font-bold rounded-xl bubble-btn"
+          >
+            ⬅️ Back
+          </button>
+          <button
+            onclick="speakCurrentSlide()"
+            class="p-3 bg-yellow-400 text-white rounded-full font-bold shadow hover:bg-yellow-500 bubble-btn"
+          >
+            🗣️ Speak Lesson
+          </button>
+          <button
+            onclick="nextSlide()"
+            id="next-slide-btn"
+            class="px-6 py-3 bg-sky-400 text-white font-bold rounded-xl bubble-btn"
+          >
+            Next ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- PLAY QUIZ SCREEN -->
+      <div id="quiz-screen" class="hidden space-y-6">
+        <!-- Quiz Header -->
+        <div
+          class="flex justify-between items-center bg-emerald-50 p-3 rounded-xl border border-emerald-200"
+        >
+          <span class="text-emerald-700 font-bold" id="quiz-game-title"
+            >Game Time!</span
+          >
+          <div class="flex gap-2">
+            <span
+              class="bg-yellow-400 text-white px-3 py-1 rounded-full text-xs md:text-sm font-bold shadow-sm"
+              id="quiz-stars"
+              >⭐ Score: 0</span
+            >
+          </div>
+        </div>
+
+        <!-- Game Stage Box -->
+        <div
+          id="game-stage"
+          class="bg-slate-50 border-4 border-emerald-300 rounded-2xl p-6 min-h-[350px] flex flex-col justify-center"
+        >
+          <!-- Dynamic interactive game UI goes here -->
+        </div>
+
+        <!-- Floating Feedback Message -->
+        <div
+          id="game-feedback"
+          class="h-10 text-center text-lg font-bold transition-all duration-300"
+        ></div>
+
+        <!-- Footer Buttons -->
+        <div class="flex justify-between items-center">
+          <button
+            onclick="exitToHome()"
+            class="px-4 py-2 bg-rose-400 text-white font-bold rounded-xl hover:bg-rose-500 bubble-btn text-xs md:text-sm"
+          >
+            🏠 Main Menu
+          </button>
+          <button
+            onclick="speakCurrentQuestion()"
+            class="p-3 bg-yellow-400 text-white rounded-full font-bold shadow hover:bg-yellow-500 bubble-btn"
+          >
+            🗣️ Read Question
+          </button>
+          <button
+            onclick="nextGameStep()"
+            id="next-game-btn"
+            class="hidden px-6 py-3 bg-emerald-400 text-white font-bold rounded-xl hover:bg-emerald-500 bubble-btn"
+          >
+            Next Game ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- CERTIFICATE SCREEN -->
+      <div id="certificate-screen" class="hidden text-center py-6 space-y-8">
+        <div
+          class="relative bg-amber-50 border-8 double border-amber-500 p-8 rounded-3xl shadow-lg max-w-xl mx-auto space-y-6"
+        >
+          <div
+            class="absolute -top-10 left-1/2 transform -translate-x-1/2 text-6xl"
+          >
+            🎓
+          </div>
+          <h2 class="text-3xl md:text-4xl text-amber-600 title-font mt-4">
+            Junior Scientist Award
+          </h2>
+          <p class="text-md text-gray-500 italic">
+            This certificate is proudly awarded to
+          </p>
+
+          <div>
+            <input
+              type="text"
+              id="student-name"
+              placeholder="Type your name here!"
+              class="border-b-4 border-amber-400 bg-transparent text-center text-2xl md:text-3xl font-bold focus:outline-none w-full max-w-xs text-rose-500 placeholder-amber-300"
+            />
+          </div>
+
+          <p class="text-sm md:text-base text-gray-600 font-bold">
+            For exploring Recycling, Weather, Living Things, and Nature! <br />
+            <span class="text-amber-500">⭐ You did a super job! ⭐</span>
+          </p>
+
+          <div
+            class="flex justify-between items-center pt-4 text-xs text-gray-400"
+          >
+            <span>Date: <span id="current-date">Today</span></span>
+            <span>Signed: Sparky 🦖</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <button
+            onclick="exitToHome()"
+            class="px-6 py-3 bg-rose-400 text-white font-bold rounded-xl hover:bg-rose-500 bubble-btn"
+          >
+            🏠 Play Again
+          </button>
+          <button
+            onclick="window.print()"
+            class="px-6 py-3 bg-emerald-400 text-white font-bold rounded-xl hover:bg-emerald-500 bubble-btn"
+          >
+            🖨️ Print Certificate
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Global Mascot Footer Banner -->
+    <footer
+      class="text-center text-xs md:text-sm text-amber-800/80 font-bold bg-amber-200/50 max-w-4xl mx-auto w-full py-2 rounded-xl"
+    >
+      🌟 Remember: Glass can be recycled forever! Trees are a natural resource!
+      🌳
+    </footer>
+
+    <!-- Script logic -->
+    <script>
+      // State management
+      let audioOn = true;
+      let currentSlide = 0;
+      let currentQuizStep = 0;
+      let totalScore = 0;
+
+      // Slide definitions
+      const reviewSlides = [
+        {
+          title: "♻️ Recycling Sorter!",
+          text: "We sort our trash into special bins so we can save the planet! 🌍\nPlastic: Bottles and jugs.\nGlass: Jars and bottles.\nPaper: Cardboard and newspapers.\nMetal: Aluminum soda cans!",
+          html: `
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-2xl">
+            <div class="bg-blue-100 p-4 rounded-xl border-4 border-blue-400 flex flex-col items-center">
+              <span class="text-4xl">🧴</span>
+              <span class="font-bold text-blue-800">Plastic</span>
+            </div>
+            <div class="bg-green-100 p-4 rounded-xl border-4 border-green-400 flex flex-col items-center">
+              <span class="text-4xl">🍾</span>
+              <span class="font-bold text-green-800">Glass</span>
+            </div>
+            <div class="bg-yellow-100 p-4 rounded-xl border-4 border-yellow-400 flex flex-col items-center">
+              <span class="text-4xl">📦</span>
+              <span class="font-bold text-yellow-800">Paper</span>
+            </div>
+            <div class="bg-gray-100 p-4 rounded-xl border-4 border-gray-400 flex flex-col items-center">
+              <span class="text-4xl">🥫</span>
+              <span class="font-bold text-gray-800">Metal</span>
+            </div>
+          </div>
+        `,
+        },
+        {
+          title: "🦁 Living vs. Non-Living",
+          text: "Living things breathe, eat, grow, and have babies! 🌲🐶\nNon-living things do not eat or grow, and cannot move on their own! 🧸🚗\nA puppy is alive! A teddy bear is not!",
+          html: `
+          <div class="flex flex-col md:flex-row gap-6 w-full max-w-xl justify-center">
+            <div class="bg-rose-100 p-5 rounded-2xl border-4 border-rose-400 flex-1">
+              <h4 class="font-bold text-rose-800 text-lg mb-2">🟢 Living</h4>
+              <p class="text-xs text-rose-700 mb-3">Grows, breathes & eats!</p>
+              <div class="flex justify-around text-4xl">
+                <span>🐶</span> <span>🌲</span> <span>🌸</span>
+              </div>
+            </div>
+            <div class="bg-slate-100 p-5 rounded-2xl border-4 border-slate-400 flex-1">
+              <h4 class="font-bold text-slate-800 text-lg mb-2">🔴 Non-Living</h4>
+              <p class="text-xs text-slate-700 mb-3">Doesn't grow or eat!</p>
+              <div class="flex justify-around text-4xl">
+                <span>🧸</span> <span>🚗</span> <span>🧱</span>
+              </div>
+            </div>
+          </div>
+        `,
+        },
+        {
+          title: "🌦️ Wonderful Weather!",
+          text: "Weather can change every day! \nNormal weather: Sunny ☀️, Rainy 🌧️, Snowy ❄️, Cloudy ☁️, Stormy ⛈️, Windy 💨.\nSevere weather can be dangerous: Tornadoes 🌪️, Blizzards 🌨️, Lightning ⚡, or Hurricanes 🌀!",
+          html: `
+          <div class="space-y-4 w-full">
+            <div class="flex justify-center gap-3 flex-wrap">
+              <span class="bg-orange-100 p-2 rounded-lg border border-orange-300 text-2xl" title="Sunny">☀️ Sunny</span>
+              <span class="bg-blue-100 p-2 rounded-lg border border-blue-300 text-2xl" title="Rainy">🌧️ Rainy</span>
+              <span class="bg-sky-100 p-2 rounded-lg border border-sky-300 text-2xl" title="Snowy">❄️ Snowy</span>
+              <span class="bg-indigo-100 p-2 rounded-lg border border-indigo-300 text-2xl" title="Stormy">⛈️ Stormy</span>
+            </div>
+            <div class="bg-red-50 p-3 rounded-xl border-2 border-red-300 max-w-md mx-auto">
+              <p class="font-bold text-red-700 text-xs">⚠️ Severe Weather Warning!</p>
+              <p class="text-xs text-gray-600">Always stay inside safe rooms when severe weather like a 🌪️ Tornado or ⚡ Lightning happens!</p>
+            </div>
+          </div>
+        `,
+        },
+        {
+          title: "🌳 Natural vs. Man-Made",
+          text: "Natural resources come directly from Earth! 🌲💧☀️\nMan-made resources are built or changed by people! 🚗🏢🧸\nA tree is natural. A wooden chair is man-made!",
+          html: `
+          <div class="flex flex-col md:flex-row gap-6 w-full max-w-xl justify-center">
+            <div class="bg-emerald-100 p-5 rounded-2xl border-4 border-emerald-400 flex-1">
+              <h4 class="font-bold text-emerald-800 text-lg mb-2">🌳 Natural (From Earth)</h4>
+              <div class="flex justify-around text-4xl my-2">
+                <span>☀️</span> <span>💧</span> <span>🪵</span>
+              </div>
+            </div>
+            <div class="bg-purple-100 p-5 rounded-2xl border-4 border-purple-400 flex-1">
+              <h4 class="font-bold text-purple-800 text-lg mb-2">🏭 Man-Made (Made by us)</h4>
+              <div class="flex justify-around text-4xl my-2">
+                <span>🏠</span> <span>📱</span> <span>🪑</span>
+              </div>
+            </div>
+          </div>
+        `,
+        },
+      ];
+
+      // Quiz Game steps definitions - EXPANDED TO EXACTLY 20 QUESTIONS
+      const quizGames = [
+        {
+          type: "recycle_match",
+          question:
+            "Can you sort this item? Click the correct bin for: 🥫 Tin Soda Can!",
+          itemEmoji: "🥫",
+          itemName: "Tin Soda Can",
+          correctAnswer: "Metal",
+          options: ["Plastic", "Glass", "Paper", "Metal"],
+          hint: "Tap the bin made for metallic objects!",
+        },
+        {
+          type: "recycle_match",
+          question:
+            "Can you sort this item? Click the correct bin for: 🧴 Empty Shampoo Bottle!",
+          itemEmoji: "🧴",
+          itemName: "Shampoo Bottle",
+          correctAnswer: "Plastic",
+          options: ["Plastic", "Glass", "Paper", "Metal"],
+          hint: "This bottle is made of soft, bendable material!",
+        },
+        {
+          type: "recycle_match",
+          question:
+            "Can you sort this item? Click the correct bin for: 🏺 Glass Jelly Jar!",
+          itemEmoji: "🏺",
+          itemName: "Glass Jelly Jar",
+          correctAnswer: "Glass",
+          options: ["Plastic", "Glass", "Paper", "Metal"],
+          hint: "Be careful! This jar is shiny, smooth, and can break easily!",
+        },
+        {
+          type: "recycle_match",
+          question:
+            "Can you sort this item? Click the correct bin for: 📦 Cardboard Box!",
+          itemEmoji: "📦",
+          itemName: "Cardboard Box",
+          correctAnswer: "Paper",
+          options: ["Plastic", "Glass", "Paper", "Metal"],
+          hint: "This box is made from trees and used to hold toys!",
+        },
+        {
+          type: "recycle_match",
+          question:
+            "Can you sort this item? Click the correct bin for: 📰 Folded Newspaper!",
+          itemEmoji: "📰",
+          itemName: "Newspaper",
+          correctAnswer: "Paper",
+          options: ["Plastic", "Glass", "Paper", "Metal"],
+          hint: "We read stories printed on this thin material!",
+        },
+        {
+          type: "recycle_match",
+          question:
+            "Can you sort this item? Click the correct bin for: 🍾 Glass Juice Bottle!",
+          itemEmoji: "🍾",
+          itemName: "Glass Juice Bottle",
+          correctAnswer: "Glass",
+          options: ["Plastic", "Glass", "Paper", "Metal"],
+          hint: "It's see-through and makes a clink-clink sound!",
+        },
+        {
+          type: "recycle_match",
+          question:
+            "Can you sort this item? Click the correct bin for: 🥛 Plastic Drinking Cup!",
+          itemEmoji: "🥛",
+          itemName: "Plastic Cup",
+          correctAnswer: "Plastic",
+          options: ["Plastic", "Glass", "Paper", "Metal"],
+          hint: "A light, bendable cup used for parties!",
+        },
+        {
+          type: "recycle_match",
+          question:
+            "Can you sort this item? Click the correct bin for: 🥫 Metal Soup Can!",
+          itemEmoji: "🥫",
+          itemName: "Soup Can",
+          correctAnswer: "Metal",
+          options: ["Plastic", "Glass", "Paper", "Metal"],
+          hint: "This held delicious warm soup, and it is magnetic!",
+        },
+        {
+          type: "living_choice",
+          question: "Is this item Living or Non-living? 🌸 A beautiful flower!",
+          correctAnswer: "Living",
+          options: ["Living", "Non-living"],
+          hint: "Think: does a flower grow, drink water, and live?",
+        },
+        {
+          type: "living_choice",
+          question:
+            "Is this item Living or Non-living? 🧸 A cuddly Teddy Bear!",
+          correctAnswer: "Non-living",
+          options: ["Living", "Non-living"],
+          hint: "Does a toy eat food or breathe?",
+        },
+        {
+          type: "living_choice",
+          question:
+            "Is this item Living or Non-living? 🐶 A wiggling puppy dog!",
+          correctAnswer: "Living",
+          options: ["Living", "Non-living"],
+          hint: "Does a puppy bark, run, and grow bigger?",
+        },
+        {
+          type: "living_choice",
+          question: "Is this item Living or Non-living? 🚗 A toy racing car!",
+          correctAnswer: "Non-living",
+          options: ["Living", "Non-living"],
+          hint: "Can this toy car drive by itself without batteries, or grow taller?",
+        },
+        {
+          type: "living_choice",
+          question: "Is this item Living or Non-living? 🐝 A buzzing honeybee!",
+          correctAnswer: "Living",
+          options: ["Living", "Non-living"],
+          hint: "Bees fly around, drink sweet nectar, and make honey!",
+        },
+        {
+          type: "living_choice",
+          question:
+            "Is this item Living or Non-living? 🪨 A smooth river stone!",
+          correctAnswer: "Non-living",
+          options: ["Living", "Non-living"],
+          hint: "Does a rock breathe, sleep, or eat lunch?",
+        },
+        {
+          type: "weather_match",
+          question:
+            "Brr! It is freezing outside and snow is falling! What weather is this? ❄️⛄",
+          correctAnswer: "Snowy",
+          options: ["Sunny", "Rainy", "Snowy", "Windy"],
+          hint: "Perfect weather for building a snowman!",
+        },
+        {
+          type: "weather_match",
+          question:
+            "Oh no! Watch out for a big, spinning funnel cloud of wind! What severe weather is this? 🌪️🏡",
+          correctAnswer: "Tornado",
+          options: ["Blizzard", "Tornado", "Drought", "Lightning"],
+          hint: "It's a very fast spinning giant wind storm.",
+        },
+        {
+          type: "weather_match",
+          question:
+            "We need sunglasses! The sky is bright blue and there are no clouds. What weather is this? ☀️🕶️",
+          correctAnswer: "Sunny",
+          options: ["Sunny", "Rainy", "Snowy", "Windy"],
+          hint: "Perfect weather for a fun day at the beach!",
+        },
+        {
+          type: "weather_match",
+          question:
+            "We need our umbrellas and boots! Water drops are falling from the clouds! What weather is this? 🌧️☔",
+          correctAnswer: "Rainy",
+          options: ["Sunny", "Rainy", "Snowy", "Windy"],
+          hint: "Splish, splash! Perfect weather for jumping in puddles!",
+        },
+        {
+          type: "weather_match",
+          question:
+            "Look out! It is a massive snowstorm with screaming winds and deep snow! What severe weather is this? 🌨️❄️",
+          correctAnswer: "Blizzard",
+          options: ["Blizzard", "Tornado", "Drought", "Hurricane"],
+          hint: "It is a super strong, freezing cold snowstorm.",
+        },
+        {
+          type: "resource_canvas",
+          question:
+            "Junior Scientist drawing time! Draw a Natural Resource (like a tree 🌳) on the LEFT and a Man-Made Resource (like a car 🚗) on the RIGHT!",
+          hint: "Use your finger or mouse to draw directly in the boxes!",
+        },
+      ];
+
+      // Page state togglers
+      function exitToHome() {
+        document.getElementById("welcome-screen").classList.remove("hidden");
+        document.getElementById("review-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("certificate-screen").classList.add("hidden");
+        stopAudio();
+      }
+
+      function startReview() {
+        document.getElementById("welcome-screen").classList.add("hidden");
+        document.getElementById("review-screen").classList.remove("hidden");
+        currentSlide = 0;
+        showSlide();
+      }
+
+      function startQuiz() {
+        document.getElementById("welcome-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        currentQuizStep = 0;
+        totalScore = 0;
+        updateScoreUI();
+        loadQuizStep();
+      }
+
+      // Audio companion controls
+      function toggleAudio() {
+        audioOn = !audioOn;
+        const btn = document.getElementById("audio-btn");
+        const text = document.getElementById("audio-text");
+        const emoji = document.getElementById("speaker-emoji");
+        if (audioOn) {
+          text.innerText = "Read to Me";
+          emoji.innerText = "🔊";
+          btn.classList.replace("bg-slate-400", "bg-emerald-400");
+          btn.classList.replace("hover:bg-slate-500", "hover:bg-emerald-500");
+          btn.classList.replace("border-slate-600", "border-emerald-600");
+        } else {
+          text.innerText = "Muted";
+          emoji.innerText = "🔇";
+          btn.classList.replace("bg-emerald-400", "bg-slate-400");
+          btn.classList.replace("hover:bg-emerald-500", "hover:bg-slate-500");
+          btn.classList.replace("border-emerald-600", "border-slate-600");
+          stopAudio();
+        }
+      }
+
+      function speakText(text) {
+        if (!audioOn) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9; // speak friendly and slower for kids
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function stopAudio() {
+        window.speechSynthesis.cancel();
+      }
+
+      // Slide Rendering
+      function showSlide() {
+        const slide = reviewSlides[currentSlide];
+        document.getElementById("review-topic-title").innerText = slide.title;
+        document.getElementById("review-progress").innerText =
+          `Slide ${currentSlide + 1} of ${reviewSlides.length}`;
+
+        const container = document.getElementById("slide-content");
+        container.innerHTML = `
+        <h3 class="text-2xl md:text-3xl font-bold text-sky-600 mb-3">${slide.title}</h3>
+        <p class="text-md md:text-lg text-gray-700 max-w-lg mb-6 leading-relaxed whitespace-pre-line">${slide.text}</p>
+        <div class="w-full flex justify-center">${slide.html}</div>
+      `;
+
+        // Read aloud automatically
+        speakCurrentSlide();
+
+        // Navigation button configs
+        document.getElementById("prev-slide-btn").style.opacity =
+          currentSlide === 0 ? "0.3" : "1";
+        document.getElementById("prev-slide-btn").disabled = currentSlide === 0;
+
+        if (currentSlide === reviewSlides.length - 1) {
+          document.getElementById("next-slide-btn").innerText =
+            "Let's Play! 🎮";
+          document
+            .getElementById("next-slide-btn")
+            .classList.replace("bg-sky-400", "bg-emerald-400");
+        } else {
+          document.getElementById("next-slide-btn").innerText = "Next ➡️";
+          document
+            .getElementById("next-slide-btn")
+            .classList.replace("bg-emerald-400", "bg-sky-400");
+        }
+      }
+
+      function nextSlide() {
+        if (currentSlide < reviewSlides.length - 1) {
+          currentSlide++;
+          showSlide();
+        } else {
+          // finished slides, start playing quiz!
+          startQuiz();
+        }
+      }
+
+      function prevSlide() {
+        if (currentSlide > 0) {
+          currentSlide--;
+          showSlide();
+        }
+      }
+
+      function speakCurrentSlide() {
+        const slide = reviewSlides[currentSlide];
+        speakText(`${slide.title}. ${slide.text}`);
+      }
+
+      // Quiz Step Rendering
+      function loadQuizStep() {
+        const step = quizGames[currentQuizStep];
+        const stage = document.getElementById("game-stage");
+        const feedback = document.getElementById("game-feedback");
+        feedback.innerText = "";
+        document.getElementById("next-game-btn").classList.add("hidden");
+
+        document.getElementById("quiz-game-title").innerText =
+          `Activity ${currentQuizStep + 1} of ${quizGames.length}`;
+
+        speakCurrentQuestion();
+
+        if (step.type === "recycle_match") {
+          renderRecyclingGame(step, stage);
+        } else if (step.type === "living_choice") {
+          renderLivingChoiceGame(step, stage);
+        } else if (step.type === "weather_match") {
+          renderWeatherMatchGame(step, stage);
+        } else if (step.type === "resource_canvas") {
+          renderResourceCanvasGame(step, stage);
+        }
+      }
+
+      function speakCurrentQuestion() {
+        const step = quizGames[currentQuizStep];
+        speakText(step.question);
+      }
+
+      function updateScoreUI() {
+        document.getElementById("quiz-stars").innerText =
+          `⭐ Score: ${totalScore}`;
+      }
+
+      // Interactive response handler
+      function showFeedback(isCorrect, customMessage = "") {
+        const feedback = document.getElementById("game-feedback");
+        if (isCorrect) {
+          feedback.innerText =
+            customMessage || "🎉 Correct! Double Sparky Stars! 🌟🌟";
+          feedback.className =
+            "h-10 text-center text-lg font-bold text-emerald-500 animate-bounce";
+          totalScore += 10;
+          updateScoreUI();
+          speakText("Awesome! You got it right!");
+          triggerLocalConfetti();
+        } else {
+          feedback.innerText = "❌ Try again! You can do it! 💪";
+          feedback.className =
+            "h-10 text-center text-lg font-bold text-rose-500 animate-pulse";
+          speakText("Let's try that one again!");
+        }
+        document.getElementById("next-game-btn").classList.remove("hidden");
+      }
+
+      // GAME 1: Recycling Sorter Render
+      function renderRecyclingGame(step, stage) {
+        stage.innerHTML = `
+        <div class="text-center space-y-6">
+          <p class="text-xl font-bold text-slate-700">${step.question}</p>
+          <div class="flex justify-center mb-6">
+            <div class="w-32 h-32 bg-white border-4 border-dashed border-amber-400 rounded-3xl flex items-center justify-center text-6xl shadow-md animate-pulse">
+              ${step.itemEmoji}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            ${step.options
+              .map(
+                (option) => `
+              <button onclick="checkRecycleAnswer('${option}', '${step.correctAnswer}', this)" class="py-4 bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold rounded-2xl border-b-4 border-sky-300 bubble-btn shadow">
+                ${option === "Plastic" ? "🧴" : option === "Glass" ? "🍾" : option === "Paper" ? "📦" : "🥫"} ${option}
+              </button>
+            `,
+              )
+              .join("")}
+          </div>
+          <p class="text-xs text-slate-500 italic mt-2">💡 Hint: ${step.hint}</p>
+        </div>
+      `;
+      }
+
+      function checkRecycleAnswer(choice, correct, btn) {
+        // disable all buttons
+        const buttons = btn.parentElement.querySelectorAll("button");
+        buttons.forEach((b) => (b.disabled = true));
+
+        if (choice === correct) {
+          btn.classList.replace("bg-sky-100", "bg-emerald-400");
+          btn.classList.replace("text-sky-800", "text-white");
+          btn.classList.replace("border-sky-300", "border-emerald-600");
+          showFeedback(true);
+        } else {
+          btn.classList.replace("bg-sky-100", "bg-rose-400");
+          btn.classList.replace("text-sky-800", "text-white");
+          btn.classList.replace("border-sky-300", "border-rose-600");
+          showFeedback(false);
+        }
+      }
+
+      // GAME 2: Living or Non-living Render
+      function renderLivingChoiceGame(step, stage) {
+        stage.innerHTML = `
+        <div class="text-center space-y-6">
+          <p class="text-xl font-bold text-slate-700">${step.question}</p>
+          <div class="flex justify-center gap-8 py-6">
+            <button onclick="checkLivingAnswer('Living', '${step.correctAnswer}', this)" class="w-36 h-36 bg-emerald-100 hover:bg-emerald-200 border-4 border-emerald-400 rounded-3xl flex flex-col items-center justify-center text-emerald-800 font-bold bubble-btn shadow-md">
+              <span class="text-5xl mb-2">🌱</span>
+              Living Thing
+            </button>
+            <button onclick="checkLivingAnswer('Non-living', '${step.correctAnswer}', this)" class="w-36 h-36 bg-rose-100 hover:bg-rose-200 border-4 border-rose-400 rounded-3xl flex flex-col items-center justify-center text-rose-800 font-bold bubble-btn shadow-md">
+              <span class="text-5xl mb-2">🧸</span>
+              Non-Living Thing
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 italic">💡 Hint: ${step.hint}</p>
+        </div>
+      `;
+      }
+
+      function checkLivingAnswer(choice, correct, btn) {
+        const buttons = btn.parentElement.querySelectorAll("button");
+        buttons.forEach((b) => (b.disabled = true));
+
+        if (choice === correct) {
+          btn.classList.add("ring-4", "ring-emerald-500", "scale-105");
+          showFeedback(true);
+        } else {
+          btn.classList.add("ring-4", "ring-rose-500", "opacity-60");
+          showFeedback(false);
+        }
+      }
+
+      // GAME 3: Weather/Severe Matcher Render
+      function renderWeatherMatchGame(step, stage) {
+        stage.innerHTML = `
+        <div class="text-center space-y-6">
+          <p class="text-xl font-bold text-slate-700">${step.question}</p>
+          <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+            ${step.options
+              .map(
+                (option) => `
+              <button onclick="checkWeatherAnswer('${option}', '${step.correctAnswer}', this)" class="py-4 bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-lg font-bold text-amber-800 rounded-xl shadow bubble-btn">
+                ${getWeatherEmoji(option)} ${option}
+              </button>
+            `,
+              )
+              .join("")}
+          </div>
+          <p class="text-xs text-slate-500 italic">💡 Hint: ${step.hint}</p>
+        </div>
+      `;
+      }
+
+      function getWeatherEmoji(weather) {
+        switch (weather) {
+          case "Sunny":
+            return "☀️";
+          case "Rainy":
+            return "🌧️";
+          case "Snowy":
+            return "❄️";
+          case "Windy":
+            return "💨";
+          case "Tornado":
+            return "🌪️";
+          case "Blizzard":
+            return "🌨️";
+          case "Drought":
+            return "☀️🏜️";
+          case "Lightning":
+            return "⚡";
+          default:
+            return "☁️";
+        }
+      }
+
+      function checkWeatherAnswer(choice, correct, btn) {
+        const buttons = btn.parentElement.querySelectorAll("button");
+        buttons.forEach((b) => (b.disabled = true));
+
+        if (choice === correct) {
+          btn.classList.replace("bg-amber-50", "bg-emerald-400");
+          btn.classList.replace("text-amber-800", "text-white");
+          btn.classList.replace("border-amber-300", "border-emerald-600");
+          showFeedback(true);
+        } else {
+          btn.classList.replace("bg-amber-50", "bg-rose-400");
+          btn.classList.replace("text-amber-800", "text-white");
+          btn.classList.replace("border-amber-300", "border-rose-600");
+          showFeedback(false);
+        }
+      }
+
+      // GAME 4: Resource Drawing Canvas
+      let drawingCanvas = null;
+      let drawingCtx = null;
+      let drawingActive = false;
+
+      function renderResourceCanvasGame(step, stage) {
+        stage.innerHTML = `
+        <div class="text-center space-y-4">
+          <p class="text-md md:text-lg font-bold text-slate-700">${step.question}</p>
+          
+          <div class="flex flex-col items-center space-y-3">
+            <!-- Brush Controls -->
+            <div class="flex justify-center items-center gap-3 bg-white p-2 rounded-xl border border-slate-200">
+              <span class="text-xs font-bold text-slate-500">Brush Color:</span>
+              <button onclick="changeColor('#3b82f6')" class="w-6 h-6 rounded-full bg-blue-500 ring-2 ring-offset-2 ring-transparent active:ring-blue-500"></button>
+              <button onclick="changeColor('#10b981')" class="w-6 h-6 rounded-full bg-emerald-500 ring-2 ring-offset-2 ring-transparent active:ring-emerald-500"></button>
+              <button onclick="changeColor('#ef4444')" class="w-6 h-6 rounded-full bg-red-500 ring-2 ring-offset-2 ring-transparent active:ring-red-500"></button>
+              <button onclick="changeColor('#f59e0b')" class="w-6 h-6 rounded-full bg-amber-500 ring-2 ring-offset-2 ring-transparent active:ring-amber-500"></button>
+              <button onclick="changeColor('#000000')" class="w-6 h-6 rounded-full bg-black ring-2 ring-offset-2 ring-transparent active:ring-black"></button>
+              <div class="border-l h-5 border-slate-200 mx-2"></div>
+              <button onclick="clearCanvas()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-xs font-bold rounded-md bubble-btn text-slate-700">🧹 Clear All</button>
+            </div>
+
+            <!-- Canvas Container -->
+            <div class="relative bg-white border-4 border-emerald-400 rounded-2xl shadow-inner overflow-hidden w-full max-w-lg">
+              <canvas id="drawing-canvas" class="w-full h-64 bg-slate-50"></canvas>
+              <!-- Dividing line descriptor -->
+              <div class="absolute top-0 bottom-0 left-1/2 -ml-[2px] border-l-4 border-dashed border-emerald-300 pointer-events-none"></div>
+              <div class="absolute top-2 left-4 pointer-events-none bg-emerald-100/80 px-2 py-0.5 rounded text-xs font-bold text-emerald-800">🌳 Natural Resource</div>
+              <div class="absolute top-2 right-4 pointer-events-none bg-purple-100/80 px-2 py-0.5 rounded text-xs font-bold text-purple-800">🏭 Man-Made</div>
+            </div>
+          </div>
+          
+          <div class="pt-2">
+            <button onclick="submitCanvasDrawing()" class="px-8 py-3 bg-yellow-400 hover:bg-yellow-500 text-white font-bold text-lg rounded-xl shadow-md border-b-4 border-yellow-600 active:border-b-0 bubble-btn">
+              ✨ Submit My Drawing!
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 italic">💡 Hint: ${step.hint}</p>
+        </div>
+      `;
+
+        initCanvas();
+      }
+
+      function initCanvas() {
+        drawingCanvas = document.getElementById("drawing-canvas");
+        drawingCtx = drawingCanvas.getContext("2d");
+
+        // Handle High DPI displays correctly
+        const rect = drawingCanvas.getBoundingClientRect();
+        drawingCanvas.width = rect.width;
+        drawingCanvas.height = rect.height;
+
+        // Drawing styling defaults
+        drawingCtx.strokeStyle = "#000000";
+        drawingCtx.lineWidth = 4;
+        drawingCtx.lineCap = "round";
+        drawingCtx.lineJoin = "round";
+
+        // Attach event listeners for mouse and touch drawing
+        drawingCanvas.addEventListener("mousedown", startDrawing);
+        drawingCanvas.addEventListener("mousemove", draw);
+        drawingCanvas.addEventListener("mouseup", stopDrawing);
+        drawingCanvas.addEventListener("mouseleave", stopDrawing);
+
+        drawingCanvas.addEventListener("touchstart", startDrawingTouch, {
+          passive: false,
+        });
+        drawingCanvas.addEventListener("touchmove", drawTouch, {
+          passive: false,
+        });
+        drawingCanvas.addEventListener("touchend", stopDrawing);
+      }
+
+      function startDrawing(e) {
+        drawingActive = true;
+        drawingCtx.beginPath();
+        const rect = drawingCanvas.getBoundingClientRect();
+        drawingCtx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+      }
+
+      function draw(e) {
+        if (!drawingActive) return;
+        const rect = drawingCanvas.getBoundingClientRect();
+        drawingCtx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+        drawingCtx.stroke();
+      }
+
+      function stopDrawing() {
+        drawingActive = false;
+      }
+
+      function startDrawingTouch(e) {
+        e.preventDefault();
+        drawingActive = true;
+        drawingCtx.beginPath();
+        const rect = drawingCanvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        drawingCtx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+      }
+
+      function drawTouch(e) {
+        e.preventDefault();
+        if (!drawingActive) return;
+        const rect = drawingCanvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        drawingCtx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+        drawingCtx.stroke();
+      }
+
+      function changeColor(hex) {
+        if (drawingCtx) {
+          drawingCtx.strokeStyle = hex;
+        }
+      }
+
+      function clearCanvas() {
+        if (drawingCtx && drawingCanvas) {
+          drawingCtx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height);
+        }
+      }
+
+      function submitCanvasDrawing() {
+        // Reward the drawing assignment beautifully
+        showFeedback(
+          true,
+          "🤩 Masterpiece! 10 points awarded for incredible art! 🎨",
+        );
+      }
+
+      // Flow controls
+      function nextGameStep() {
+        if (currentQuizStep < quizGames.length - 1) {
+          currentQuizStep++;
+          loadQuizStep();
+        } else {
+          // finished game! load Certificate
+          document.getElementById("quiz-screen").classList.add("hidden");
+          document
+            .getElementById("certificate-screen")
+            .classList.remove("hidden");
+
+          // set certificate date
+          const options = { year: "numeric", month: "long", day: "numeric" };
+          document.getElementById("current-date").innerText =
+            new Date().toLocaleDateString(undefined, options);
+
+          speakText(
+            "Wow! You finished the Science Adventure! Write your name on the certificate!",
+          );
+          triggerLocalConfetti();
+        }
+      }
+
+      // local confetti maker
+      function triggerLocalConfetti() {
+        const colors = ["#f43f5e", "#3b82f6", "#10b981", "#f59e0b", "#a855f7"];
+        for (let i = 0; i < 50; i++) {
+          const confetti = document.createElement("div");
+          confetti.className = "confetti";
+          confetti.style.left = Math.random() * 100 + "vw";
+          confetti.style.backgroundColor =
+            colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.animationDelay = Math.random() * 2 + "s";
+          confetti.style.borderRadius = Math.random() > 0.5 ? "50%" : "0%";
+          document.body.appendChild(confetti);
+
+          // clean up
+          setTimeout(() => {
+            confetti.remove();
+          }, 5000);
+        }
+      }
+
+      // initial setup
+      window.onload = function () {
+        // Setup audio triggers if ready
+        speakText(
+          "Welcome Junior Scientist! Let's play or learn science together!",
+        );
+      };
+    </script>
+  </body>
+</html>
